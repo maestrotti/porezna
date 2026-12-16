@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>Porez na nekretnine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">KM</div><div class="brand">Porezni Kalkulator<small>Porez na nekretnine</small></div></div>
+  <h1>Porez i oslobođenje</h1>
+  <p class="lead">Kupovina nekretnine prvi put: 25 m² oslobođenja po osobi.</p>
+
+  <form class="card" id="taxForm" novalidate>
+    <div class="field">
+      <label for="persons">Broj osoba</label>
+      <div class="input"><input type="number" id="persons" inputmode="numeric" min="1" step="1" placeholder="npr. 3" required><span>osoba</span></div>
+    </div>
+    <div class="field">
+      <label for="area">Kvadratura nekretnine</label>
+      <div class="input"><input type="number" id="area" inputmode="decimal" min="0" step="any" placeholder="npr. 65" required><span>m²</span></div>
+    </div>
+    <div class="field">
+      <label for="price">Cijena nekretnine</label>
+      <div class="input"><input type="number" id="price" inputmode="decimal" min="0" step="any" placeholder="npr. 150000" required><span>KM</span></div>
+    </div>
+    <button class="btn" type="submit">Izračunaj porez</button>
+    <div id="result" class="result"></div>
+  </form>
+
+  <a class="back" href="index.html">‹ Nazad na glavni meni</a>
+</div>
+
+<script>
+const fmt = n => n.toLocaleString('bs-BA', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+document.getElementById('taxForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const persons = parseInt(document.getElementById('persons').value);
+  const area = parseFloat(document.getElementById('area').value);
+  const price = parseFloat(document.getElementById('price').value);
+  const out = document.getElementById('result');
+
+  if (isNaN(persons) || isNaN(area) || isNaN(price) || persons <= 0 || area <= 0 || price <= 0) {
+    out.innerHTML = '<div class="error">Molimo unesite validne vrijednosti.</div>';
+    return;
+  }
+
+  let exemptedArea = persons * 25;
+  if (exemptedArea > area) exemptedArea = area;
+
+  const taxableArea = area - exemptedArea;
+  const pricePerSquareMeter = price / area;
+  const taxableAmount = pricePerSquareMeter * taxableArea;
+  const taxAmount = taxableAmount * 0.05;
+
+  out.innerHTML = `
+    <div class="rows">
+      <div class="row"><span class="k">Oslobođeno</span><span class="v">${fmt(exemptedArea)} m²</span></div>
+      <div class="row"><span class="k">Oporezivo</span><span class="v">${fmt(taxableArea)} m²</span></div>
+      <div class="row"><span class="k">Iznos na koji se plaća porez</span><span class="v">${fmt(taxableAmount)} KM</span></div>
+    </div>
+    <div class="total"><span class="k">Porez (5%)</span><span class="v">${fmt(taxAmount)} KM</span></div>`;
+});
+</script>
+</body>
+</html>
