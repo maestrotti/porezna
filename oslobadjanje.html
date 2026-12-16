@@ -1,141 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Izračun Poreza i Oslobođenja</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #1b2735 0%, #090a0f 100%);
-            margin: 0;
-            padding: 20px;
-            color: white;
-        }
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.5);
-            backdrop-filter: blur(10px);
-        }
-        h2 {
-            text-align: center;
-            font-size: 2.5em;
-            color: #00ffff;
-            animation: glow 2s infinite alternate;
-        }
-        label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-        input[type="number"] {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 20px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        button {
-            width: 100%;
-            padding: 15px;
-            background-color: #28a745;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1.2em;
-        }
-        button:hover {
-            background-color: #218838;
-        }
-        .back-btn {
-            margin-top: 20px;
-            text-align: center;
-        }
-        .back-btn a {
-            text-decoration: none;
-            color: #00ffff;
-            font-size: 1.2em;
-            padding: 10px 20px;
-            border: 2px solid #00ffff;
-            border-radius: 8px;
-            transition: background-color 0.3s, color 0.3s;
-        }
-        .back-btn a:hover {
-            background-color: #00ffff;
-            color: #000;
-        }
-        .result {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 1.5em;
-        }
-        @keyframes glow {
-            from {
-                text-shadow: 0 0 10px rgba(0, 255, 255, 0.7), 0 0 20px rgba(0, 255, 255, 0.4);
-            }
-            to {
-                text-shadow: 0 0 20px rgba(0, 255, 255, 1), 0 0 30px rgba(0, 255, 255, 0.7);
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>Porez na nekretnine</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="wrap">
+  <div class="top"><div class="logo">KM</div><div class="brand">Porezni Kalkulator<small>Porez na nekretnine</small></div></div>
+  <h1>Porez i oslobođenje</h1>
+  <p class="lead">Kupovina nekretnine prvi put: 25 m² oslobođenja po osobi.</p>
 
-<div class="container">
-    <h2>Izračun Poreza i Oslobođenja</h2>
-    <form id="taxForm">
-        <label for="persons">Broj Osoba:</label>
-        <input type="number" id="persons" name="persons" required>
-
-        <label for="area">Kvadratura Nekretnine (m²):</label>
-        <input type="number" id="area" name="area" required>
-
-        <label for="price">Cijena Nekretnine (u KM):</label>
-        <input type="number" id="price" name="price" required>
-
-        <button type="button" onclick="calculateTax()">Izračunaj Porez</button>
-    </form>
-
-    <div id="result" class="result"></div>
-
-    <div class="back-btn">
-        <a href="index.html">Nazad na Glavni Meni</a>
+  <form class="card" id="taxForm" novalidate>
+    <div class="field">
+      <label for="persons">Broj osoba</label>
+      <div class="input"><input type="number" id="persons" inputmode="numeric" min="1" step="1" placeholder="npr. 3" required><span>osoba</span></div>
     </div>
+    <div class="field">
+      <label for="area">Kvadratura nekretnine</label>
+      <div class="input"><input type="number" id="area" inputmode="decimal" min="0" step="any" placeholder="npr. 65" required><span>m²</span></div>
+    </div>
+    <div class="field">
+      <label for="price">Cijena nekretnine</label>
+      <div class="input"><input type="number" id="price" inputmode="decimal" min="0" step="any" placeholder="npr. 150000" required><span>KM</span></div>
+    </div>
+    <button class="btn" type="submit">Izračunaj porez</button>
+    <div id="result" class="result"></div>
+  </form>
+
+  <a class="back" href="index.html">‹ Nazad na glavni meni</a>
 </div>
 
 <script>
-    function calculateTax() {
-        const persons = parseInt(document.getElementById('persons').value);
-        const area = parseFloat(document.getElementById('area').value);
-        const price = parseFloat(document.getElementById('price').value);
+const fmt = n => n.toLocaleString('bs-BA', {minimumFractionDigits:2, maximumFractionDigits:2});
 
-        if (isNaN(persons) || isNaN(area) || isNaN(price) || persons <= 0 || area <= 0 || price <= 0) {
-            document.getElementById('result').textContent = "Molimo unesite validne vrijednosti.";
-            return;
-        }
+document.getElementById('taxForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const persons = parseInt(document.getElementById('persons').value);
+  const area = parseFloat(document.getElementById('area').value);
+  const price = parseFloat(document.getElementById('price').value);
+  const out = document.getElementById('result');
 
-        let exemptedArea = persons * 25;
-        if (exemptedArea > area) {
-            exemptedArea = area;
-        }
+  if (isNaN(persons) || isNaN(area) || isNaN(price) || persons <= 0 || area <= 0 || price <= 0) {
+    out.innerHTML = '<div class="error">Molimo unesite validne vrijednosti.</div>';
+    return;
+  }
 
-        const taxableArea = area - exemptedArea;
-        const pricePerSquareMeter = price / area;
-        const taxableAmount = pricePerSquareMeter * taxableArea;
-        const taxAmount = taxableAmount * 0.05;
+  let exemptedArea = persons * 25;
+  if (exemptedArea > area) exemptedArea = area;
 
-        document.getElementById('result').innerHTML = `
-            <p>Iznos na koji se plaća porez: ${taxableAmount.toFixed(2)} KM</p>
-            <p>Oslobođeno: ${exemptedArea.toFixed(2)} m²</p>
-            <p>Iznos poreza (5%): ${taxAmount.toFixed(2)} KM</p>
-        `;
-    }
+  const taxableArea = area - exemptedArea;
+  const pricePerSquareMeter = price / area;
+  const taxableAmount = pricePerSquareMeter * taxableArea;
+  const taxAmount = taxableAmount * 0.05;
+
+  out.innerHTML = `
+    <div class="rows">
+      <div class="row"><span class="k">Oslobođeno</span><span class="v">${fmt(exemptedArea)} m²</span></div>
+      <div class="row"><span class="k">Oporezivo</span><span class="v">${fmt(taxableArea)} m²</span></div>
+      <div class="row"><span class="k">Iznos na koji se plaća porez</span><span class="v">${fmt(taxableAmount)} KM</span></div>
+    </div>
+    <div class="total"><span class="k">Porez (5%)</span><span class="v">${fmt(taxAmount)} KM</span></div>`;
+});
 </script>
-
 </body>
 </html>
